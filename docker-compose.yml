@@ -1,0 +1,49 @@
+
+services:
+
+  app:
+    build: .
+    container_name: sqli-lab-app
+    ports:
+      - "127.0.0.1:8084:80"
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DB_HOST: db
+      DB_NAME: sqli_lab
+      DB_USER: sqli_app
+      DB_PASSWORD: lab_password_change_me
+    networks:
+      - lab-network
+      - web-network
+    restart: unless-stopped
+
+  db:
+    image: mysql:8.4
+    container_name: sqli-lab-db
+    environment:
+      MYSQL_ROOT_PASSWORD: root_password_change_me
+      MYSQL_DATABASE: sqli_lab
+      MYSQL_USER: sqli_app
+      MYSQL_PASSWORD: lab_password_change_me
+    volumes:
+      - mysql-data:/var/lib/mysql
+      - ./database/init.sql:/docker-entrypoint-initdb.d/01-init.sql:ro
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-uroot", "-proot_password_change_me"]
+      interval: 5s
+      timeout: 5s
+      retries: 15
+    networks:
+      - lab-network
+    restart: unless-stopped
+
+networks:
+  lab-network:
+    internal: true
+  web-network:
+    driver: bridge
+
+volumes:
+  mysql-data:
