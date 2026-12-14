@@ -26,6 +26,11 @@ CREATE TABLE IF NOT EXISTS users (
     role VARCHAR(30) NOT NULL DEFAULT 'student'
 );
 
+INSERT INTO users (username, password, role)
+VALUES
+('admin', 'Admin123!', 'admin'),
+('student', 'Student123!', 'student');
+
 -- Comptes fictifs en clair pour ce laboratoire local uniquement.
 
 -- 3. Table des produits
